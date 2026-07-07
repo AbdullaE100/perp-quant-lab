@@ -21,6 +21,8 @@ Two results the data forced. Longer lookbacks overfit — 30-day momentum has th
 
 The winner is market-neutral in the literal sense — beta to Bitcoin −0.02 — and the alpha lives entirely in the long-minus-short spread. The long leg alone has a Sharpe of 0.05. Neither leg is worth trading by itself.
 
+![Sharpe by leg: long-only, short-only, and combined](images/leg_decomposition.png)
+
 ## 2. Single-coin leverage sweep
 
 `engine.py`, `sweep.py`, `robust.py`

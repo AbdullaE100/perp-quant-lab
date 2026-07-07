@@ -4,6 +4,8 @@ A research and live-trading stack for crypto perpetual futures, built around a s
 
 Most of what it found was negative. That turned out to be the point.
 
+![Market-neutral momentum strategy versus Bitcoin, out-of-sample Sharpe 1.62](research/images/equity_curve.png)
+
 ---
 
 ## What the research actually found
@@ -13,11 +15,17 @@ Three questions got asked properly, with a strict train/test split and realistic
 **1. One classic factor holds up: risk-adjusted cross-sectional momentum.**
 Rank ~40 liquid perps each day by their trailing 14-day return divided by volatility, go long the top and short the bottom, dollar-neutral. Over 2022–2026 that returns an out-of-sample Sharpe of **1.62** (full-sample 1.32, t = 2.68), with a beta to Bitcoin of **−0.02** — genuinely market-neutral, not repackaged long exposure. It compounds to ~5× versus Bitcoin's ~2× over the same window. Dividing momentum by volatility, rather than using raw momentum, is what lifts the Sharpe from 0.9 to 1.6; the effect is not subtle.
 
+![Out-of-sample Sharpe by factor variant](research/images/factor_comparison.png)
+
 **2. Single-coin directional trading at 10× leverage is a liquidation machine.**
 An exhaustive sweep — 936 configurations across 6 coins, 4 timeframes, and 8 signal families — found **zero** configs that paired a Sharpe above 1 with a drawdown shallower than −40%, and **zero** that survive 10× without being liquidated. The best-looking single-coin signal (an RSI mean-reversion on XRP, Sharpe 2.36) turns out to be one lucky quarter carrying four flat ones; its worst day is −39%, which liquidates a 10× account four times over. Honest maximum leverage on anything in that search: about 0.5–0.7×.
 
+![936 single-coin configs by Sharpe and drawdown — none are both profitable and survivable at 10x](research/images/leverage_reality.png)
+
 **3. The language model cannot predict direction — it can only recall.**
 This one had a control most "AI trading" demos skip. The model was shown 192 out-of-sample market snapshots in two forms: *anonymized* (normalized path, scale-free indicators, no coin or date) and *labeled* (real coin, date, price). On anonymized snapshots its directional hit-rate was **48.4%** — worse than a coin flip — with an information coefficient of 0.005, i.e. none. On labeled snapshots it jumped to 53.9%. Split that by the model's training cutoff and the trick is exposed: on pre-cutoff dates it can *recall* what happened (56% hit-rate); on genuinely unseen 2026 dates it drops back to exactly **50%**. A one-line momentum rule (Sharpe 1.41) beat the model's honest predictions (0.88).
+
+![LLM directional accuracy: anonymized vs labeled, split by training cutoff](research/images/llm_skill.png)
 
 The takeaway the whole repo is organized around: **the edge lives in the systematic strategy, not in the model's judgement.** The LLM is useful for plumbing and monitoring. It is not an alpha source, and the experiment folder proves it rather than asserting it.
 
