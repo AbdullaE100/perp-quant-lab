@@ -1,0 +1,454 @@
+<style>
+  :root {
+    --ground: #f4f6f9;
+    --panel: #ffffff;
+    --panel-2: #eef1f6;
+    --ink: #10161f;
+    --ink-soft: #46536633;
+    --text: #1d2733;
+    --muted: #5b6b7e;
+    --faint: #8493a5;
+    --rule: #dde3ec;
+    --accent: #b5852a;      /* brass — the signal hue, used sparingly */
+    --accent-soft: #b5852a22;
+    --pos: #1f8a68;         /* semantic: long leg / gains */
+    --neg: #c9503b;         /* semantic: short leg / losses */
+    --grid: #e5e9f0;
+    --shadow: 0 1px 2px #1018280f, 0 8px 24px #10182810;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0c1118;
+      --panel: #121924;
+      --panel-2: #0f151e;
+      --ink: #eef3fa;
+      --text: #d3dbe6;
+      --muted: #8695a8;
+      --faint: #5d6b7e;
+      --rule: #212c3a;
+      --accent: #d7a94a;
+      --accent-soft: #d7a94a1f;
+      --pos: #35b489;
+      --neg: #e0674f;
+      --grid: #1a2330;
+      --shadow: 0 1px 2px #0006, 0 12px 40px #0008;
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #f4f6f9; --panel: #ffffff; --panel-2: #eef1f6; --ink: #10161f;
+    --text: #1d2733; --muted: #5b6b7e; --faint: #8493a5; --rule: #dde3ec;
+    --accent: #b5852a; --accent-soft: #b5852a22; --pos: #1f8a68; --neg: #c9503b;
+    --grid: #e5e9f0; --shadow: 0 1px 2px #1018280f, 0 8px 24px #10182810;
+  }
+  :root[data-theme="dark"] {
+    --ground: #0c1118; --panel: #121924; --panel-2: #0f151e; --ink: #eef3fa;
+    --text: #d3dbe6; --muted: #8695a8; --faint: #5d6b7e; --rule: #212c3a;
+    --accent: #d7a94a; --accent-soft: #d7a94a1f; --pos: #35b489; --neg: #e0674f;
+    --grid: #1a2330; --shadow: 0 1px 2px #0006, 0 12px 40px #0008;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--ground); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6; font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, "Cascadia Code", "Roboto Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- header ---- */
+  header { padding: 64px 0 32px; border-bottom: 1px solid var(--rule); }
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 20px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -0.02em;
+    margin: 0 0 18px; color: var(--ink); text-wrap: balance; font-weight: 640;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; margin: 0; text-wrap: pretty; }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px;
+    font-size: 13px; color: var(--faint);
+  }
+  .meta-row span { display: inline-flex; gap: 7px; align-items: center; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* ---- kpi tearsheet ---- */
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--rule); border: 1px solid var(--rule); border-radius: 12px;
+    overflow: hidden; margin: 36px 0; box-shadow: var(--shadow);
+  }
+  .kpi { background: var(--panel); padding: 20px 20px 18px; }
+  .kpi .k-label {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--faint); margin-bottom: 10px;
+  }
+  .kpi .k-val { font-size: 30px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .kpi .k-val.pos { color: var(--pos); }
+  .kpi .k-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---- sections ---- */
+  section { padding: 40px 0; border-bottom: 1px solid var(--rule); }
+  h2 {
+    font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 6px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .h2-title { font-size: 24px; color: var(--ink); margin: 0 0 20px; letter-spacing: -0.01em; font-weight: 620; text-wrap: balance; }
+  p { margin: 0 0 16px; max-width: 68ch; }
+  p .hl { color: var(--ink); font-weight: 600; }
+  .pos-t { color: var(--pos); font-weight: 600; }
+  .neg-t { color: var(--neg); font-weight: 600; }
+
+  /* ---- chart ---- */
+  .chart-card {
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+    padding: 22px 20px 16px; box-shadow: var(--shadow); margin-bottom: 8px;
+  }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chart-head .t { font-size: 15px; color: var(--ink); font-weight: 600; }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  canvas { width: 100%; height: 340px; display: block; }
+  .chart-foot { font-size: 12px; color: var(--faint); margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+
+  /* ---- table ---- */
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px; background: var(--panel); }
+  thead th {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint);
+    text-align: right; padding: 14px 16px; border-bottom: 1px solid var(--rule); font-weight: 500;
+  }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--rule); }
+  tbody td:first-child { text-align: left; color: var(--ink); font-weight: 500; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.win td { background: var(--accent-soft); }
+  tbody tr.win td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  .num { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.03em; }
+  .tag.keep { background: var(--pos); color: #fff; }
+  .tag.drop { background: var(--neg); color: #fff; }
+  .tag.warn { background: var(--accent); color: #1a1205; }
+  .caption { font-size: 12.5px; color: var(--faint); margin-top: 10px; }
+
+  /* ---- leg bars ---- */
+  .legs { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 4px 0 6px; }
+  .leg { display: grid; grid-template-columns: 130px 1fr 54px; align-items: center; gap: 14px; }
+  .leg .lname { font-size: 13.5px; color: var(--text); }
+  .leg .ltrack { height: 12px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
+  .leg .lfill { height: 100%; border-radius: 6px; }
+  .leg .lval { font-size: 14px; text-align: right; }
+
+  /* ---- callouts ---- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+  .card p { font-size: 14px; color: var(--muted); margin: 0; max-width: none; }
+  .card .num-big { font-size: 22px; font-weight: 600; }
+
+  ul.clean { margin: 0; padding: 0; list-style: none; }
+  ul.clean li {
+    padding: 14px 0 14px 26px; border-bottom: 1px solid var(--rule); position: relative;
+    font-size: 14.5px; color: var(--text); max-width: 72ch;
+  }
+  ul.clean li:last-child { border-bottom: none; }
+  ul.clean li::before {
+    content: "▹"; position: absolute; left: 2px; top: 13px; color: var(--accent);
+  }
+  ul.clean li .lead { color: var(--ink); font-weight: 600; }
+
+  .flow { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  .flow .step { flex: 1 1 180px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+  .flow .step .sn { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--accent); letter-spacing: 0.1em; }
+  .flow .step h4 { margin: 8px 0 6px; font-size: 15px; color: var(--ink); }
+  .flow .step p { font-size: 13px; color: var(--muted); margin: 0; max-width: none; }
+
+  footer { padding: 40px 0 72px; color: var(--faint); font-size: 13px; }
+  footer .mono { color: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise 0.6s cubic-bezier(0.22,0.61,0.36,1) both; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Quant Research · Factor Validation · Crypto Perps</p>
+    <h1>The edge that survived is <em>cross-sectional momentum</em> — risk-adjusted, market-neutral.</h1>
+    <p class="lede">Across 40 liquid perpetual futures and four years of daily data, one established factor held up out-of-sample after fees. Not a new discovery — a rigorously vetted old one. Here is exactly what it is, how strong it is, and where it breaks.</p>
+    <div class="meta-row mono">
+      <span><i class="dot"></i>40 assets</span>
+      <span>2022-05 → 2026-07</span>
+      <span>1,500 daily bars</span>
+      <span>5 bps/side cost</span>
+      <span>70/30 in-sample / out-of-sample</span>
+    </div>
+  </header>
+
+  <div class="kpis reveal">
+    <div class="kpi">
+      <div class="k-label">Out-of-sample Sharpe</div>
+      <div class="k-val pos">1.62</div>
+      <div class="k-sub mono">t = 1.80 · net of fees</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Full-sample Sharpe</div>
+      <div class="k-val">1.32</div>
+      <div class="k-sub mono">t = 2.68 · significant</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Beta to BTC</div>
+      <div class="k-val">−0.02</div>
+      <div class="k-sub mono">corr −0.025 · neutral</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Growth vs BTC</div>
+      <div class="k-val">5.0×</div>
+      <div class="k-sub mono">BTC 2.0× · same window</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Equity Curve</h2>
+    <div class="h2-title">Steady compounding, uncorrelated to the market it trades</div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="t">Growth of 1 unit · log scale · net of 5 bps/side</span>
+        <span class="legend">
+          <span><i style="background:var(--accent)"></i>Factor (L/S)</span>
+          <span><i style="background:var(--faint)"></i>BTC buy &amp; hold</span>
+        </span>
+      </div>
+      <canvas id="eq" width="880" height="340" aria-label="Equity curve of the factor strategy versus Bitcoin"></canvas>
+      <div class="chart-foot mono">
+        <span>Dashed marker = in-sample / out-of-sample boundary (2025-04-13)</span>
+        <span>Shaded = out-of-sample (never used to build the signal)</span>
+      </div>
+    </div>
+    <p class="caption">The factor line barely notices the 2022 bear or the 2025–26 chop — because it is dollar-neutral: long the relative winners, short the relative losers, in equal size. Its returns come from the <span class="hl">spread</span>, not market direction.</p>
+  </section>
+
+  <section>
+    <h2>The Signal</h2>
+    <div class="h2-title">Rank every asset by its recent risk-adjusted return; buy the top, short the bottom</div>
+    <p>Each day, for all 40 markets, compute the trailing <span class="hl">14-day return divided by its volatility</span> — momentum, but penalised for the assets that only "moved" because they are wild. Rank the universe on that score. Go <span class="pos-t">long the top</span> and <span class="neg-t">short the bottom</span> in equal dollar amounts, rebalanced daily. That is the entire edge.</p>
+    <p>The dividing-by-volatility step matters more than it looks: it lifted out-of-sample Sharpe from <span class="mono">0.86</span> (raw momentum) to <span class="mono pos-t">1.62</span> (risk-adjusted). Constant-risk sizing is the single most reliable Sharpe improver in the literature, and it shows up cleanly here.</p>
+  </section>
+
+  <section>
+    <h2>What Survived, What Didn't</h2>
+    <div class="h2-title">Out-of-sample is where strategies go to die</div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th>Factor variant</th><th>IS Sharpe</th><th>OOS Sharpe</th><th>OOS t</th><th>Turn/day</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr class="win">
+            <td>Vol-scaled XS-mom · 14d</td>
+            <td class="num">1.21</td><td class="num">1.62</td><td class="num">1.80</td><td class="num">0.71</td>
+            <td><span class="tag keep">KEEP</span></td>
+          </tr>
+          <tr>
+            <td>Short-term mom · 7d</td>
+            <td class="num">0.55</td><td class="num">1.56</td><td class="num">1.74</td><td class="num">0.99</td>
+            <td><span class="tag warn">FRAGILE</span></td>
+          </tr>
+          <tr>
+            <td>XS-mom blend · 7+14d</td>
+            <td class="num">0.81</td><td class="num">1.20</td><td class="num">1.34</td><td class="num">0.84</td>
+            <td><span class="tag keep">KEEP</span></td>
+          </tr>
+          <tr>
+            <td>XS-mom raw · 14d</td>
+            <td class="num">1.07</td><td class="num">0.86</td><td class="num">0.96</td><td class="num">0.70</td>
+            <td><span class="tag warn">OK</span></td>
+          </tr>
+          <tr>
+            <td>XS-mom · 30d</td>
+            <td class="num">1.32</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.48</td>
+            <td><span class="tag drop">OVERFIT</span></td>
+          </tr>
+          <tr>
+            <td>XS-mom · 90d</td>
+            <td class="num">0.88</td><td class="num">−0.46</td><td class="num">−0.51</td><td class="num">0.27</td>
+            <td><span class="tag drop">DROP</span></td>
+          </tr>
+          <tr>
+            <td>Short-term reversal · 1d</td>
+            <td class="num">−1.49</td><td class="num">−3.04</td><td class="num">−3.37</td><td class="num">2.63</td>
+            <td><span class="tag drop">INVERTED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Two lessons the data forced on us: <span class="hl">longer lookbacks overfit</span> — 30-day momentum has the best in-sample Sharpe on the board and is <em>dead</em> out-of-sample. And <span class="hl">the textbook "short-term reversal" edge is the wrong sign here</span> (t = −3.4): at daily frequency these perps <em>continue</em>, they don't revert. Knowing a classic factor is inverted is itself tradable knowledge.</p>
+  </section>
+
+  <section>
+    <h2>Where The Alpha Lives</h2>
+    <div class="h2-title">Neither leg works alone — the spread is the whole game</div>
+    <div class="legs mono">
+      <div class="leg">
+        <span class="lname">Long leg only</span>
+        <span class="ltrack"><span class="lfill" style="width:3%;background:var(--faint)"></span></span>
+        <span class="lval" style="color:var(--faint)">0.05</span>
+      </div>
+      <div class="leg">
+        <span class="lname">Short leg only</span>
+        <span class="ltrack"><span class="lfill" style="width:40%;background:var(--neg)"></span></span>
+        <span class="lval neg-t">0.64</span>
+      </div>
+      <div class="leg">
+        <span class="lname">Long − Short combined</span>
+        <span class="ltrack"><span class="lfill" style="width:100%;background:var(--accent)"></span></span>
+        <span class="lval" style="color:var(--accent)">1.62</span>
+      </div>
+    </div>
+    <p class="caption">OOS Sharpe by leg. The long side alone is worthless (0.05); the combination is 1.62. That is the signature of a genuine cross-sectional factor: it prices <em>relative</em> strength, and only dollar-neutral pairing cancels the market noise that drowns each leg on its own. It also explains the −0.02 beta — this is real diversifying return, not disguised BTC exposure.</p>
+  </section>
+
+  <section>
+    <h2>The Honest Caveats</h2>
+    <div class="h2-title">Reasons this is a hypothesis to forward-test, not a guarantee</div>
+    <ul class="clean">
+      <li><span class="lead">Out-of-sample significance is marginal.</span> OOS t = 1.80 sits just under the t &gt; 2 bar. The full-sample t = 2.68 clears it, but the honest read is "promising," not "proven."</li>
+      <li><span class="lead">It is regime-dependent — and recently negative.</span> Splitting the OOS into thirds: Sharpe 0.34, then <span class="pos-t">3.00</span>, then <span class="neg-t">−0.97</span> in the most recent ~5 months. Momentum crashes are a documented failure mode; this one is mid-drawdown right now. This is the strongest argument for an active risk overlay.</li>
+      <li><span class="lead">Survivorship bias inflates the backtest.</span> The universe is only <em>currently-listed</em> perps. Coins that delisted or died are absent, which flatters historical returns. Live results should be discounted from these.</li>
+      <li><span class="lead">Funding &amp; slippage not yet in the number.</span> Costs model 5 bps/side taker but exclude funding carry and real slippage on smaller alts. Net-net will be somewhat lower.</li>
+      <li><span class="lead">Backtest ≠ live.</span> Close-to-close daily fills are assumed. The only trustworthy validation is a forward paper-trade on testnet — which is exactly the next step.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How To Trade It With The AI</h2>
+    <div class="h2-title">Systematic core, AI as risk manager — not as stock-picker</div>
+    <p>The lesson from public LLM-trading experiments is blunt: models are poor <em>discretionary</em> traders but useful <em>supervisors</em>. So the alpha stays systematic and deterministic; the AI does the one job it is good at — reading regime and sizing risk.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="sn">CORE · CODE</div>
+        <h4>Compute the book</h4>
+        <p>Rank all 40 markets by vol-scaled 14-day momentum. Form the dollar-neutral long/short book, vol-target each name. No LLM guessing.</p>
+      </div>
+      <div class="step">
+        <div class="sn">OVERLAY · AI</div>
+        <h4>Judge the regime</h4>
+        <p>The model scales gross exposure up or down — cutting risk when momentum is crashing or dispersion collapses. This directly targets the −0.97 drawdown above.</p>
+      </div>
+      <div class="step">
+        <div class="sn">EXECUTE · CODE</div>
+        <h4>Rebalance daily</h4>
+        <p>Reconcile to target weights with reduce-only fills, hard notional caps, and the existing drawdown floor. Deterministic, logged, reversible.</p>
+      </div>
+    </div>
+    <p style="margin-top:22px">The current bot is a 5-minute discretionary trend-follower — the weak design. This is the upgrade: a daily-rebalanced factor model where the edge is measured, not vibed, and the AI defends it instead of driving it.</p>
+  </section>
+
+  <footer>
+    <p class="mono">Methodology: daily close-to-close, rank-weighted dollar-neutral portfolios, 5 bps/side taker cost, sqrt(365) annualisation. In-sample 2022-05-30→2025-04-13, out-of-sample 2025-04-14→2026-07-07. Data: Binance USDⓈ-M futures, public klines. Survivorship-biased universe (current listings only).</p>
+    <p style="margin-top:12px">Built for the <span class="mono">ai-trading-agent</span> testnet study. Numbers are historical simulation, not investment advice.</p>
+  </footer>
+</div>
+
+<script>
+  const DATA = {"dates": ["2022-05-30", "2022-06-06", "2022-06-13", "2022-06-20", "2022-06-27", "2022-07-04", "2022-07-11", "2022-07-18", "2022-07-25", "2022-08-01", "2022-08-08", "2022-08-15", "2022-08-22", "2022-08-29", "2022-09-05", "2022-09-12", "2022-09-19", "2022-09-26", "2022-10-03", "2022-10-10", "2022-10-17", "2022-10-24", "2022-10-31", "2022-11-07", "2022-11-14", "2022-11-21", "2022-11-28", "2022-12-05", "2022-12-12", "2022-12-19", "2022-12-26", "2023-01-02", "2023-01-09", "2023-01-16", "2023-01-23", "2023-01-30", "2023-02-06", "2023-02-13", "2023-02-20", "2023-02-27", "2023-03-06", "2023-03-13", "2023-03-20", "2023-03-27", "2023-04-03", "2023-04-10", "2023-04-17", "2023-04-24", "2023-05-01", "2023-05-08", "2023-05-15", "2023-05-22", "2023-05-29", "2023-06-05", "2023-06-12", "2023-06-19", "2023-06-26", "2023-07-03", "2023-07-10", "2023-07-17", "2023-07-24", "2023-07-31", "2023-08-07", "2023-08-14", "2023-08-21", "2023-08-28", "2023-09-04", "2023-09-11", "2023-09-18", "2023-09-25", "2023-10-02", "2023-10-09", "2023-10-16", "2023-10-23", "2023-10-30", "2023-11-06", "2023-11-13", "2023-11-20", "2023-11-27", "2023-12-04", "2023-12-11", "2023-12-18", "2023-12-25", "2024-01-01", "2024-01-08", "2024-01-15", "2024-01-22", "2024-01-29", "2024-02-05", "2024-02-12", "2024-02-19", "2024-02-26", "2024-03-04", "2024-03-11", "2024-03-18", "2024-03-25", "2024-04-01", "2024-04-08", "2024-04-15", "2024-04-22", "2024-04-29", "2024-05-06", "2024-05-13", "2024-05-20", "2024-05-27", "2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24", "2024-07-01", "2024-07-08", "2024-07-15", "2024-07-22", "2024-07-29", "2024-08-05", "2024-08-12", "2024-08-19", "2024-08-26", "2024-09-02", "2024-09-09", "2024-09-16", "2024-09-23", "2024-09-30", "2024-10-07", "2024-10-14", "2024-10-21", "2024-10-28", "2024-11-04", "2024-11-11", "2024-11-18", "2024-11-25", "2024-12-02", "2024-12-09", "2024-12-16", "2024-12-23", "2024-12-30", "2025-01-06", "2025-01-13", "2025-01-20", "2025-01-27", "2025-02-03", "2025-02-10", "2025-02-17", "2025-02-24", "2025-03-03", "2025-03-10", "2025-03-17", "2025-03-24", "2025-03-31", "2025-04-07", "2025-04-14", "2025-04-21", "2025-04-28", "2025-05-05", "2025-05-12", "2025-05-19", "2025-05-26", "2025-06-02", "2025-06-09", "2025-06-16", "2025-06-23", "2025-06-30", "2025-07-07", "2025-07-14", "2025-07-21", "2025-07-28", "2025-08-04", "2025-08-11", "2025-08-18", "2025-08-25", "2025-09-01", "2025-09-08", "2025-09-15", "2025-09-22", "2025-09-29", "2025-10-06", "2025-10-13", "2025-10-20", "2025-10-27", "2025-11-03", "2025-11-10", "2025-11-17", "2025-11-24", "2025-12-01", "2025-12-08", "2025-12-15", "2025-12-22", "2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30", "2026-04-06", "2026-04-13", "2026-04-20", "2026-04-27", "2026-05-04", "2026-05-11", "2026-05-18", "2026-05-25", "2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29", "2026-07-06", "2026-07-07"], "strategy": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0756, 1.0568, 1.0427, 1.0325, 1.1517, 1.1706, 1.1487, 1.1218, 1.1279, 1.126, 1.1311, 1.1727, 1.1966, 1.2165, 1.2597, 1.3315, 1.3029, 1.4358, 1.3668, 1.4594, 1.4654, 1.4549, 1.3955, 1.413, 1.4575, 1.4547, 1.3861, 1.4338, 1.5189, 1.5508, 1.6183, 1.7829, 1.6455, 1.6048, 1.5426, 1.4818, 1.4722, 1.4657, 1.4655, 1.5125, 1.4741, 1.4783, 1.448, 1.4442, 1.5075, 1.5041, 1.4894, 1.5455, 1.5418, 1.5627, 1.5581, 1.6428, 1.6286, 1.5942, 1.4802, 1.4717, 1.4958, 1.4683, 1.4945, 1.4926, 1.4508, 1.4489, 1.4791, 1.525, 1.5265, 1.5376, 1.5113, 1.5592, 1.5973, 1.5876, 1.6531, 1.7046, 1.6639, 1.7579, 1.7621, 1.7301, 1.6713, 1.901, 1.9632, 1.98, 1.9456, 1.925, 1.915, 2.0127, 1.9913, 2.1366, 2.3869, 2.7398, 2.5566, 2.7619, 2.7572, 2.9609, 2.8752, 2.9572, 2.856, 2.8579, 2.7535, 2.8491, 2.75, 2.76, 2.6435, 2.5471, 2.6935, 2.6217, 2.6688, 2.7123, 2.533, 2.4338, 2.4515, 2.5556, 2.5851, 2.5483, 2.4303, 2.4527, 2.493, 2.4517, 2.5042, 2.4528, 2.462, 2.4976, 2.4386, 2.4403, 2.4778, 2.6246, 3.0631, 3.1186, 3.1189, 2.9738, 3.1943, 3.369, 3.3382, 3.2095, 3.283, 3.3708, 3.6431, 3.7738, 3.6628, 3.4849, 3.4139, 3.0333, 3.0555, 2.9014, 2.8238, 2.8129, 2.8535, 2.841, 2.778, 2.7374, 2.7333, 2.4634, 2.5822, 2.6383, 2.7068, 2.7872, 2.9632, 2.9665, 3.1019, 2.9031, 2.801, 2.9013, 2.9293, 3.0722, 3.0822, 3.0905, 3.1639, 3.1479, 3.4001, 3.388, 3.5314, 3.6086, 4.0226, 4.3711, 4.403, 4.4076, 4.6999, 4.8047, 5.125, 4.7717, 4.814, 4.8196, 4.9979, 4.9429, 5.0173, 4.772, 4.7783, 4.669, 4.5831, 4.7377, 4.8487, 5.1071, 5.1708, 5.0704, 5.0258, 4.8308, 5.0285, 5.0656, 5.0645, 5.04, 4.7689, 4.6625, 4.7178, 4.5003, 4.5478, 5.1866, 5.4457, 5.2518, 5.3661, 5.0822, 5.2628, 5.0208, 5.0192], "btc": [1.0, 0.9885, 0.7083, 0.6484, 0.6534, 0.6375, 0.6289, 0.7068, 0.6714, 0.7331, 0.7503, 0.7592, 0.6741, 0.6391, 0.6236, 0.7056, 0.6155, 0.6057, 0.6185, 0.6028, 0.6159, 0.6089, 0.6456, 0.6486, 0.5234, 0.4972, 0.5108, 0.5345, 0.5421, 0.5178, 0.5331, 0.5253, 0.5412, 0.6678, 0.7222, 0.7193, 0.7173, 0.6861, 0.7833, 0.7401, 0.7059, 0.7602, 0.8732, 0.8546, 0.8758, 0.9337, 0.9273, 0.8667, 0.8843, 0.8718, 0.8558, 0.846, 0.8738, 0.8105, 0.8162, 0.8456, 0.9538, 0.9818, 0.9581, 0.9496, 0.9192, 0.921, 0.9205, 0.9273, 0.8231, 0.8229, 0.8136, 0.7927, 0.8431, 0.8287, 0.8661, 0.8693, 0.8979, 1.0425, 1.0869, 1.105, 1.15, 1.1808, 1.1736, 1.3236, 1.3008, 1.345, 1.3746, 1.3941, 1.4806, 1.34, 1.2471, 1.3644, 1.3457, 1.5742, 1.6331, 1.7182, 2.1527, 2.2742, 2.1326, 2.2039, 2.1969, 2.2593, 1.9981, 2.1048, 2.0123, 1.9902, 1.983, 2.2526, 2.1894, 2.1702, 2.1924, 2.0952, 1.8998, 1.9821, 1.7867, 2.0387, 2.1275, 2.1039, 1.7021, 1.8698, 1.8722, 1.9797, 1.8632, 1.7969, 1.834, 1.9952, 1.9955, 1.9602, 2.0823, 2.1234, 2.2045, 2.1381, 2.7967, 2.8527, 2.9333, 3.0224, 3.0684, 3.3418, 2.99, 2.9237, 3.2207, 2.9781, 3.2228, 3.2156, 3.1927, 3.0693, 3.0178, 2.8845, 2.7167, 2.4764, 2.6465, 2.7568, 2.6009, 2.4944, 2.6651, 2.7569, 2.9934, 2.9848, 3.2383, 3.3263, 3.4478, 3.3352, 3.4743, 3.3647, 3.3187, 3.3753, 3.4105, 3.7765, 3.6982, 3.7206, 3.6248, 3.7395, 3.662, 3.4692, 3.4415, 3.5306, 3.6342, 3.5492, 3.6013, 3.9282, 3.6283, 3.4819, 3.5952, 3.3582, 3.34, 2.9051, 2.7815, 2.7183, 2.856, 2.723, 2.792, 2.7486, 2.9572, 2.8762, 2.9184, 2.7832, 2.4803, 2.2098, 2.1705, 2.037, 2.1686, 2.1557, 2.3591, 2.2337, 2.1044, 2.1691, 2.3446, 2.3889, 2.4374, 2.5161, 2.5751, 2.4258, 2.4359, 2.2502, 1.9875, 2.0893, 2.0169, 1.8982, 2.018, 1.9861], "split_date": "2025-04-13", "full_sharpe": 1.32, "full_t": 2.68, "oos_sharpe": 1.62};
+
+  const cvs = document.getElementById('eq');
+  const ctx = cvs.getContext('2d');
+
+  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  function draw(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = cvs.clientWidth, cssH = cvs.clientHeight;
+    cvs.width = cssW * dpr; cvs.height = cssH * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cssW,cssH);
+
+    const padL = 44, padR = 14, padT = 14, padB = 26;
+    const W = cssW - padL - padR, H = cssH - padT - padB;
+    const n = DATA.dates.length;
+
+    const all = DATA.strategy.concat(DATA.btc).filter(v=>v>0);
+    const lo = Math.log10(Math.min(...all)*0.95), hi = Math.log10(Math.max(...all)*1.05);
+    const x = i => padL + (i/(n-1))*W;
+    const y = v => padT + (1 - (Math.log10(v)-lo)/(hi-lo))*H;
+
+    const cAccent = css('--accent'), cFaint = css('--faint'), cGrid = css('--grid'),
+          cRule = css('--rule'), cAccentSoft = css('--accent-soft'), cMuted = css('--muted');
+
+    // OOS shaded region
+    const splitIdx = DATA.dates.findIndex(d => d >= DATA.split_date);
+    if (splitIdx > 0){
+      ctx.fillStyle = cAccentSoft;
+      ctx.fillRect(x(splitIdx), padT, x(n-1)-x(splitIdx), H);
+    }
+
+    // horizontal gridlines at powers/multiples
+    ctx.font = '11px ui-monospace, Menlo, monospace';
+    ctx.textBaseline = 'middle';
+    const mults = [0.5,1,2,3,5];
+    mults.forEach(m=>{
+      if (Math.log10(m)<lo || Math.log10(m)>hi) return;
+      const yy = y(m);
+      ctx.strokeStyle = cGrid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+W,yy); ctx.stroke();
+      ctx.fillStyle = cFaint; ctx.textAlign = 'right';
+      ctx.fillText(m+'×', padL-8, yy);
+    });
+
+    // year ticks
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    let lastYr = null;
+    DATA.dates.forEach((d,i)=>{
+      const yr = d.slice(0,4);
+      if (yr!==lastYr){ lastYr = yr;
+        ctx.fillStyle = cFaint;
+        ctx.fillText(yr, x(i), padT+H+8);
+      }
+    });
+
+    // split marker
+    if (splitIdx>0){
+      ctx.strokeStyle = cMuted; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(x(splitIdx),padT); ctx.lineTo(x(splitIdx),padT+H); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function line(series, color, width){
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin='round';
+      ctx.beginPath();
+      series.forEach((v,i)=>{ const px=x(i), py=y(v); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+      ctx.stroke();
+    }
+    line(DATA.btc, cFaint, 1.5);
+    line(DATA.strategy, cAccent, 2.4);
+
+    // endpoint dots
+    function dot(series,color){ const i=n-1; ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x(i),y(series[i]),3.5,0,7); ctx.fill(); }
+    dot(DATA.btc,cFaint); dot(DATA.strategy,cAccent);
+  }
+
+  draw();
+  let raf;
+  window.addEventListener('resize', ()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(draw); });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+</script>

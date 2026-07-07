@@ -1,0 +1,39 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Prisma generated client
+/generated/
+
+# Local embedded Postgres data
+.pgdata/
+
+# Runtime artifacts / logs
+*.log
+STATUS.md
+monitor-history.log
+
+# Research data (regenerate with research/fetch.py and research/fetch_hourly.py)
+research/*.csv
+research/hourly_*.csv
+research/llm_cases.json
+research/llm_contexts.json
+research/llm_truth.json
+research/pred_*.json
+research/sweep_all.json
+
+# Build output
+dist/
+out/
+*.tsbuildinfo
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+TESTNET_MONITORING.md

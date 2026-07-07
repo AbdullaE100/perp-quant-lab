@@ -1,0 +1,23 @@
+{
+  "name": "perp-quant-lab",
+  "description": "Research and live-trading stack for crypto perpetual futures — backtests, factor sweeps, and a Binance execution bot.",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "embedded-postgres": "^18.4.0-beta.17"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^2.0.110",
+    "@prisma/client": "^6.18.0",
+    "ai": "^5.0.81",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "prisma": "^6.18.0",
+    "recharts": "^3.3.0"
+  }
+}
